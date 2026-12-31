@@ -1,5 +1,6 @@
 using NationsCities.Components;
 using NationsCities.Hubs;
+using Microsoft.AspNetCore.DataProtection;
 using System.Globalization;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -25,6 +26,11 @@ builder.Services.AddSingleton<NationsCities.Services.RoomService>();
 builder.Services.AddSingleton<NationsCities.Services.GameService>();
 builder.Services.AddScoped<NationsCities.Services.ClientGameStateService>();
 builder.Services.AddHostedService<NationsCities.Services.RoomCleanupService>();
+
+// A fixed application name: by default Data Protection keys on the content root, and every deploy
+// runs from a new releases/<sha> directory, so each release named the antiforgery cookie anew and
+// browsers kept the old ones until the request headers outgrew Caddy's limit (431).
+builder.Services.AddDataProtection().SetApplicationName("NationsCities");
 
 var app = builder.Build();
 
